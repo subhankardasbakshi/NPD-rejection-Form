@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NPD Item Rejection / Drop Approval Form</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 13px;
+      background: #e8edf2;
+      color: #1a1a2e;
+      min-height: 100vh;
+      padding: 28px 16px;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #c5cdd8;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    .header {
+      background: #003087;
+      color: #fff;
+      padding: 18px 28px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 22px;
+    }
+    .header-logo {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      white-space: nowrap;
+      padding-top: 4px;
+      border-right: 2px solid rgba(255,255,255,0.35);
+      padding-right: 22px;
+      flex-shrink: 0;
+    }
+    .header-logo span {
+      color: #e8a020;
+    }
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .header-text .division {
+      font-size: 11.5px;
+      letter-spacing: 0.5px;
+      color: #c8d8f0;
+    }
+    .header-text .form-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+    .header-text .clause {
+      font-size: 10.5px;
+      font-style: italic;
+      color: #c8d8f0;
+      margin-top: 3px;
+    }
+
+    /* ── Form meta row ─────────────────────────────────────────── */
+    .meta-row {
+      display: flex;
+      border-bottom: 2px solid #003087;
+      background: #f4f7fc;
+    }
+    .meta-cell {
+      flex: 1;
+      padding: 7px 16px;
+      border-right: 1px solid #c5cdd8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meta-cell:last-child { border-right: none; }
+    .meta-cell label {
+      font-weight: 700;
+      white-space: nowrap;
+      color: #003087;
+      font-size: 12px;
+    }
+    .meta-cell input {
+      border: none;
+      border-bottom: 1px solid #a0aec0;
+      background: transparent;
+      font-size: 12.5px;
+      flex: 1;
+      outline: none;
+      color: #1a1a2e;
+      padding: 2px 4px;
+    }
+    .meta-cell input:focus { border-bottom-color: #003087; }
+
+    /* ── Section header ────────────────────────────────────────── */
+    .section-header {
+      background: #003087;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 7px 16px;
+      margin-top: 0;
+    }
+
+    /* ── Subsection header (5.1 / 5.2) ────────────────────────── */
+    .subsection-header {
+      background: #dce6f4;
+      color: #003087;
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.5px;
+      padding: 6px 16px;
+      border-top: 1px solid #b0c4de;
+      border-bottom: 1px solid #b0c4de;
+    }
+
+    /* ── Two-col field grid ─────────────────────────────────────── */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      border-bottom: 1px solid #d0d8e4;
+    }
+    .field-row {
+      display: contents;
+    }
+    .field-label {
+      background: #f4f7fc;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-bottom: 1px solid #d0d8e4;
+      border-right: 1px solid #d0d8e4;
+      color: #1e3a5f;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+    }
+    .field-value {
+      padding: 7px 14px;
+      border-bottom: 1px solid #d0d8e4;
+    }
+    .field-value input[type="text"],
+    .field-value textarea,
+    .field-value select {
+      width: 100%;
+      border: 1px solid #c8d4e0;
+      border-radius: 3px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: #1a1a2e;
+      background: #fff;
+      outline: none;
+      transition: border-color .18s;
+    }
+    .field-value input[type="text"]:focus,
+    .field-value textarea:focus,
+    .field-value select:focus { border-color: #003087; box-shadow: 0 0 0 2px rgba(0,48,135,0.08); }
+    .field-value textarea { resize: vertical; min-height: 54px; }
+
+    /* ── Section 2 checkboxes ──────────────────────────────────── */
+    .reasons-list {
+      padding: 10px 16px 4px;
+    }
+    .reason-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid #eef1f6;
+    }
+    .reason-item:last-child { border-bottom: none; }
+    .reason-num {
+      font-weight: 700;
+      color: #003087;
+      min-width: 24px;
+      font-size: 12px;
+      padding-top: 1px;
+    }
+    .reason-item label {
+      font-size: 12.5px;
+      color: #1a1a2e;
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .reason-item input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: #003087;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .other-specify {
+      padding: 8px 16px 10px;
+      background: #f9fbfd;
+      border-top: 1px solid #d0d8e4;
+    }
+    .other-specify label {
+      font-weight: 600;
+      color: #1e3a5f;
+      font-size: 12px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .other-specify textarea {
+      width: 100%;
+      border: 1px solid #c8d4e0;
+      border-radius: 3px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      min-height: 44px;
+      resize: vertical;
+      outline: none;
+    }
+    .other-specify textarea:focus { border-color: #003087; }
+
+    /* ── Section 5 Approval ────────────────────────────────────── */
+    .approval-intro {
+      padding: 8px 16px;
+      font-size: 11.5px;
+      font-style: italic;
+      color: #4a5568;
+      background: #f9fbfd;
+      border-bottom: 1px solid #d0d8e4;
+    }
+    .approval-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .approval-box {
+      border-right: 1px solid #d0d8e4;
+      border-bottom: 1px solid #d0d8e4;
+      padding: 12px 16px;
+    }
+    /* border overrides handled inline per box */
+    .approval-box .role {
+      font-weight: 700;
+      color: #003087;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #d0d8e4;
+    }
+    .sig-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .sig-row label {
+      font-weight: 600;
+      font-size: 11.5px;
+      color: #4a5568;
+      min-width: 70px;
+    }
+    .sig-row input {
+      flex: 1;
+      border: none;
+      border-bottom: 1px solid #a0aec0;
+      background: transparent;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      padding: 2px 4px;
+      color: #1a1a2e;
+    }
+    .sig-row input:focus { border-bottom-color: #003087; }
+    .sig-field {
+      height: 36px;
+      border-bottom: 1px dashed #a0aec0;
+      margin-bottom: 7px;
+      background: repeating-linear-gradient(
+        to right, #f0f4fa 0px, #f0f4fa 2px, transparent 2px, transparent 6px
+      );
+      border-radius: 2px;
+    }
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-row label {
+      font-weight: 600;
+      font-size: 11.5px;
+      color: #4a5568;
+    }
+    .date-row input[type="date"] {
+      border: 1px solid #c8d4e0;
+      border-radius: 3px;
+      padding: 3px 6px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .date-row input[type="date"]:focus { border-color: #003087; }
+
+    /* ── Footer note ──────────────────────────────────────────── */
+    .footer-note {
+      background: #f4f7fc;
+      border-top: 2px solid #003087;
+      padding: 10px 16px;
+      font-size: 11.5px;
+      color: #4a5568;
+      line-height: 1.6;
+    }
+    .footer-note strong { color: #003087; }
+
+    /* ── Submit button ─────────────────────────────────────────── */
+    .submit-bar {
+      padding: 14px 16px;
+      text-align: right;
+      border-top: 1px solid #d0d8e4;
+      background: #f9fbfd;
+    }
+    .btn-submit {
+      background: #003087;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 9px 28px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      transition: background .18s;
+    }
+    .btn-submit:hover { background: #00205f; }
+    .btn-reset {
+      background: transparent;
+      color: #003087;
+      border: 1px solid #003087;
+      border-radius: 4px;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 10px;
+      transition: background .18s;
+    }
+    .btn-reset:hover { background: #eef2fb; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; border: none; }
+      .submit-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <div class="header-logo">TATA<span>.</span></div>
+    <div class="header-text">
+      <div class="division">Flat Products Division &mdash; Product Technology</div>
+      <div class="form-title">NPD Item Rejection / Drop Approval Form</div>
+      <div class="clause">Ref. NPD Procedure &mdash; Clause 8.0: Criteria for Dropping of NPD Item</div>
+    </div>
+  </div>
+
+  <!-- ── Meta row ── -->
+  <div class="meta-row">
+    <div class="meta-cell">
+      <label for="form-no">Form No.:</label>
+      <input type="text" id="form-no" placeholder="e.g. HRTG-NPD-REJ-001" />
+    </div>
+    <div class="meta-cell">
+      <label for="revision">Revision:</label>
+      <input type="text" id="revision" value="00" style="max-width:60px;" />
+    </div>
+    <div class="meta-cell">
+      <label for="form-date">Date:</label>
+      <input type="date" id="form-date" />
+    </div>
+  </div>
+
+  <!-- ── Section 1 ── -->
+  <div class="section-header">Section 1 &mdash; NPD Item Details</div>
+  <div class="field-grid">
+    <div class="field-label">Grade / Product Name</div>
+    <div class="field-value"><input type="text" id="grade" placeholder="e.g. API 5L X65H SOUR" /></div>
+
+    <div class="field-label">Customer Name</div>
+    <div class="field-value"><input type="text" id="customer-name" placeholder="" /></div>
+
+    <div class="field-label">Customer Segment / End-use</div>
+    <div class="field-value"><input type="text" id="segment" placeholder="e.g. Oil &amp; Gas – Linepipe" /></div>
+
+    <div class="field-label">Planned FY of Development</div>
+    <div class="field-value"><input type="text" id="planned-fy" placeholder="e.g. FY 2023-24" /></div>
+
+    <div class="field-label">Actual Stage at Dropping</div>
+    <div class="field-value">
+      <select id="drop-stage">
+        <option value="">-- Select stage --</option>
+        <option>Stage 0 – Concept</option>
+        <option>Stage 1 – Feasibility</option>
+        <option>Stage 2 – Development</option>
+        <option>Stage 3 – Plant Trial</option>
+        <option>Stage 4 – Commercialisation</option>
+      </select>
+    </div>
+
+    <div class="field-label">Concerned Application Engineer</div>
+    <div class="field-value"><input type="text" id="app-engineer" placeholder="" /></div>
+
+    <div class="field-label">Concerned M&amp;S Manager</div>
+    <div class="field-value"><input type="text" id="ms-manager" placeholder="" /></div>
+  </div>
+
+  <!-- ── Section 2 ── -->
+  <div class="section-header">Section 2 &mdash; Reason(s) for Dropping (tick all that apply)</div>
+  <div class="reasons-list">
+
+    <div class="reason-item">
+      <span class="reason-num">1.</span>
+      <label><input type="checkbox" name="reason" value="1" /> Customer not interested in development.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">2.</span>
+      <label><input type="checkbox" name="reason" value="2" /> Customer stopped production using the item that is getting developed.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">3.</span>
+      <label><input type="checkbox" name="reason" value="3" /> Customer ceases to exist.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">4.</span>
+      <label><input type="checkbox" name="reason" value="4" /> Customer has shut down the factory.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">5.</span>
+      <label><input type="checkbox" name="reason" value="5" /> No capacity available for commercial supplies once the product is developed.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">6.</span>
+      <label><input type="checkbox" name="reason" value="6" /> In actual trial, it is found that there is a technological limitation.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">7.</span>
+      <label><input type="checkbox" name="reason" value="7" /> Not able to meet the customer product specification even after multiple attempts in plant due to technological limitations.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">8.</span>
+      <label><input type="checkbox" name="reason" value="8" /> Prime yield of the product is below the bare minimum acceptable limit.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">9.</span>
+      <label><input type="checkbox" name="reason" value="9" /> Internal and customer rejections are beyond the acceptable level.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">10.</span>
+      <label><input type="checkbox" name="reason" value="10" /> Commercial reasons &mdash; price not remunerative enough.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">11.</span>
+      <label><input type="checkbox" name="reason" value="11" /> Strategic reason by marketing (withdrawal from a segment, customer, etc.).</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">12.</span>
+      <label><input type="checkbox" name="reason" value="12" /> No suitable coproduct.</label>
+    </div>
+    <div class="reason-item">
+      <span class="reason-num">13.</span>
+      <label><input type="checkbox" name="reason" value="13" id="reason13-chk" /> Any other reason (specify below).</label>
+    </div>
+
+  </div>
+  <div class="other-specify">
+    <label for="other-reason">If Reason 13 selected, specify:</label>
+    <textarea id="other-reason" rows="2" placeholder="Describe the reason…"></textarea>
+  </div>
+
+  <!-- ── Section 3 ── -->
+  <div class="section-header">Section 3 &mdash; Background &amp; Business Justification</div>
+  <div class="field-grid">
+    <div class="field-label">Brief Background &amp; Justification</div>
+    <div class="field-value"><textarea id="background" rows="4" placeholder="Provide a concise narrative of the development history and why dropping is warranted…"></textarea></div>
+
+    <div class="field-label">Business Impact Assessment<br><span style="font-weight:400;font-size:11px;">(Volume lost / Revenue / Strategic)</span></div>
+    <div class="field-value"><textarea id="impact" rows="3" placeholder="e.g. ~15,000 MT/yr volume, estimated revenue impact ₹ X Cr, strategic implications…"></textarea></div>
+
+    <div class="field-label">Recommended Next Steps / Revival Conditions (if any)</div>
+    <div class="field-value"><textarea id="next-steps" rows="3" placeholder="e.g. Revisit if customer restarts operations; monitor market for 12 months…"></textarea></div>
+  </div>
+
+  <!-- ── Section 4 ── -->
+  <div class="section-header">Section 4 &mdash; NPD Review Forum Details</div>
+  <div class="field-grid">
+    <div class="field-label">NPD Review Forum</div>
+    <div class="field-value"><input type="text" id="review-forum" placeholder="e.g. Monthly NPD Review Meeting" /></div>
+
+    <div class="field-label">Date of Discussion</div>
+    <div class="field-value"><input type="date" id="discussion-date" /></div>
+
+    <div class="field-label">Minutes Reference No.</div>
+    <div class="field-value"><input type="text" id="minutes-ref" placeholder="e.g. HRTG/NPD/MOM/2024/07" /></div>
+  </div>
+
+  <!-- ── Section 5 ── -->
+  <div class="section-header">Section 5 &mdash; Approval Signatures</div>
+  <div class="approval-intro">
+    Approval sequence: Application Engineer &rarr; M&amp;S Manager &rarr; Chief of Product Technology &rarr; Chief &mdash; Marketing &amp; Sales (with reference to VP-Tech&amp;R&amp;D and VP-M&amp;S)
+  </div>
+
+  <!-- 5.1 Proposed By -->
+  <div class="subsection-header">5.1 &nbsp; Proposed By</div>
+  <div class="approval-grid">
+
+    <!-- Box 1 -->
+    <div class="approval-box">
+      <div class="role">Application Engineer</div>
+      <div class="sig-row">
+        <label for="ae-name">Name:</label>
+        <input type="text" id="ae-name" placeholder="" />
+      </div>
+      <div style="font-size:11.5px;color:#4a5568;margin-bottom:4px;">Signature:</div>
+      <div class="sig-field"></div>
+      <div class="date-row">
+        <label>Date:</label>
+        <input type="date" id="ae-date" />
+      </div>
+    </div>
+
+    <!-- Box 2 -->
+    <div class="approval-box" style="border-right:none;">
+      <div class="role">M&amp;S Manager</div>
+      <div class="sig-row">
+        <label for="ms-name">Name:</label>
+        <input type="text" id="ms-name" placeholder="" />
+      </div>
+      <div style="font-size:11.5px;color:#4a5568;margin-bottom:4px;">Signature:</div>
+      <div class="sig-field"></div>
+      <div class="date-row">
+        <label>Date:</label>
+        <input type="date" id="ms-date" />
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 5.2 Approved By -->
+  <div class="subsection-header">5.2 &nbsp; Approved By</div>
+  <div class="approval-grid">
+
+    <!-- Box 3 -->
+    <div class="approval-box" style="border-bottom:none;">
+      <div class="role">Chief &mdash; Product Technology</div>
+      <div class="sig-row">
+        <label for="cpt-name">Name:</label>
+        <input type="text" id="cpt-name" placeholder="" />
+      </div>
+      <div style="font-size:11.5px;color:#4a5568;margin-bottom:4px;">Signature:</div>
+      <div class="sig-field"></div>
+      <div class="date-row">
+        <label>Date:</label>
+        <input type="date" id="cpt-date" />
+      </div>
+    </div>
+
+    <!-- Box 4 -->
+    <div class="approval-box" style="border-right:none; border-bottom:none;">
+      <div class="role">Chief &mdash; Marketing &amp; Sales</div>
+      <div class="sig-row">
+        <label for="cms-name">Name:</label>
+        <input type="text" id="cms-name" placeholder="" />
+      </div>
+      <div style="font-size:11.5px;color:#4a5568;margin-bottom:4px;">Signature:</div>
+      <div class="sig-field"></div>
+      <div class="date-row">
+        <label>Date:</label>
+        <input type="date" id="cms-date" />
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Footer note ── -->
+  <div class="footer-note">
+    <strong>Note:</strong> Such items shall be discussed in the monthly NPD review meeting. Collective decision by Marketing, PAG &amp; respective Technology Group shall be recorded and duly minuted. This form, once signed, constitutes the official record of NPD item withdrawal. Retain file copy in NPD dossier.
+  </div>
+
+  <!-- ── Action bar ── -->
+  <div class="submit-bar">
+    <button class="btn-reset" type="button" onclick="if(confirm('Clear all fields?')) document.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type==='checkbox')el.checked=false;else el.value=''})">Reset Form</button>
+    <button class="btn-submit" type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+</div>
+</body>
+</html>
